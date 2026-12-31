@@ -1,5 +1,5 @@
 window.__ModuleLoader__.load({
-  id: 'dsh-board',
+  id: 'dsh-oneboard',
   factory(require) {
     const {
       createElement,
@@ -18,8 +18,8 @@ window.__ModuleLoader__.load({
         'conversation',
       ],
       apply(ctx) {
-        const title = 'Board';
-        const id = 'dsh-board';
+        const title = 'OneBoard';
+        const id = 'dsh-oneboard';
         const paths = window.__DSH_HOST_PATHS__;
         function addToChat(sessionId, inputActions, sources) {
           const binding = ctx.sessions.binding(sessionId);
@@ -100,14 +100,14 @@ window.__ModuleLoader__.load({
 
         // The title and body share a signal for the lifetime of one tab.
         const titles = new WeakMap();
-        function useBoardTitle(useTabInfo) {
+        function useOneBoardTitle(useTabInfo) {
           const { tab } = useTabInfo();
           if (!titles.has(tab.signal))
             titles.set(tab.signal, createSnapshotStore(title));
           return titles.get(tab.signal);
         }
-        function BoardTabTitle({ useTabInfo }) {
-          const store = useBoardTitle(useTabInfo);
+        function OneBoardTabTitle({ useTabInfo }) {
+          const store = useOneBoardTitle(useTabInfo);
           const label = useSyncExternalStore(
             store.subscribe,
             store.getSnapshot,
@@ -125,13 +125,13 @@ window.__ModuleLoader__.load({
             label,
           );
         }
-        function BoardTab({
+        function OneBoardTab({
           sessionId,
           inputActions,
           useWorkspaces,
           useTabInfo,
         }) {
-          const tabTitle = useBoardTitle(useTabInfo);
+          const tabTitle = useOneBoardTitle(useTabInfo);
           const frame = useRef(null);
           const workspace = useWorkspaces(
             (state) =>
@@ -148,14 +148,14 @@ window.__ModuleLoader__.load({
             const controller = new AbortController();
             async function open() {
               const response = await fetch(
-                '/board/view?session=' + encodeURIComponent(sessionId),
+                '/oneboard/view?session=' + encodeURIComponent(sessionId),
                 {
                   method: 'POST',
-                  headers: { 'x-board-view': '1' },
+                  headers: { 'x-oneboard-view': '1' },
                   signal: controller.signal,
                 },
               );
-              if (!response.ok) throw new Error('Board unavailable');
+              if (!response.ok) throw new Error('OneBoard unavailable');
               const { url } = await response.json();
               if (!controller.signal.aborted)
                 setView({ session: sessionId, workspace, url });
@@ -232,9 +232,9 @@ window.__ModuleLoader__.load({
         ctx.effect(() =>
           ctx.sidebarRightTabs.register({
             id,
-            kind: 'board',
+            kind: 'oneboard',
             title: () => title,
-            guide: [{ id: 'board', order: 40, title: () => title }],
+            guide: [{ id: 'oneboard', order: 40, title: () => title }],
             keepMounted: true,
           }),
         );
@@ -242,7 +242,7 @@ window.__ModuleLoader__.load({
           ctx.slots.inject('sidebar.right.pane.tab', () =>
             ctx.slots.register(
               { name: 'sidebar.right.pane.tab', key: id },
-              BoardTab,
+              OneBoardTab,
             ),
           ),
         );
@@ -250,7 +250,7 @@ window.__ModuleLoader__.load({
           ctx.slots.inject('sidebar.right.pane.tab.title', () =>
             ctx.slots.register(
               { name: 'sidebar.right.pane.tab.title', key: id },
-              BoardTabTitle,
+              OneBoardTabTitle,
             ),
           ),
         );
